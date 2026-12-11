@@ -38,6 +38,70 @@ function gatewayHeaders(env) {
   };
 }
 
+// Shows whether the two credentials look real, without revealing them.
+function credentialReport(env) {
+  const id = String(env.MERCHANT_ID ?? "");
+  const key = String(env.MERCHANT_KEY ?? "");
+  const base = String(env.PAY_BASE_URL ?? "");
+
+  const placeholder = (value) =>
+    ["your-merchant-id", "your-api-key", "your_merchant_id", "your_api_key"].includes(value.trim().toLowerCase());
+
+  const idLooksReal = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const keyLooksReal = /^ap_(live|test)_[0-9a-f]{32,}$/i.test(key);
+
+  return {
+    checked: new Date().toISOString(),
+    merchantId: {
+      set: id.length > 0,
+      length: id.length,
+      hasSpacesOrQuotes: /[\s"']/.test(id),
+      placeholder: placeholder(id),
+      looksReal: idLooksReal,
+      expected: "36 characters, like 00000000-0000-0000-0000-000000000000",
+    },
+    merchantKey: {
+      set: key.length > 0,
+      length: key.length,
+      hasSpacesOrQuotes: /[\s"']/.test(key),
+      placeholder: placeholder(key),
+      looksReal: keyLooksReal,
+      expected: "ap_live_ ke baad 40 hex characters (total 48)",
+    },
+    payBaseUrl: { set: base.length > 0, length: base.length },
+  };
+}
+
+function healthPage(env) {
+  const r = credentialReport(env);
+  const row = (label, item, isKey) => {
+    const verdict = !item.set
+      ? "set nahi hai"
+      : item.placeholder
+      ? `placeholder hai (${item.length} characters)`
+      : item.hasSpacesOrQuotes
+      ? `space ya quote hai (${item.length} characters)`
+      : item.looksReal
+      ? `theek lagti hai (${item.length} characters)`
+      : `shak hai (${item.length} characters)`;
+    const color = item.set && item.looksReal ? "#1a7f37" : "#b42318";
+    return `<tr><td>${label}</td><td style="color:${color};font-weight:600">${verdict}</td></tr>`;
+  };
+  return new Response(
+    `<!doctype html><html lang="en"><meta charset="utf-8"><title>Payment settings check</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;color:#111}
+ table{border-collapse:collapse;width:100%}td{padding:10px;border-bottom:1px solid #e5e7eb}
+ p{color:#4b5563;font-size:14px}</style>
+<h1>Payment settings check</h1>
+<p>Yeh page sirf lambai (length) batata hai. Key ya id kabhi nahi dikhati.</p>
+<table>${row("MERCHANT_ID", r.merchantId, false)}${row("MERCHANT_KEY", r.merchantKey, true)}</table>
+<p>Expected: MERCHANT_ID = 36 characters. MERCHANT_KEY = 48 characters, shuru <code>ap_live_</code> se.</p>
+<p>PAY_BASE_URL: ${r.payBaseUrl.set ? `set hai (${r.payBaseUrl.length} characters)` : "set nahi hai"}.</p>
+<p>Checked: ${r.checked}</p>`,
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
+}
+
 function pickCheckoutUrl(body, paymentId, env) {
   const d = body?.data ?? body ?? {};
   return (
@@ -208,6 +272,9 @@ export default {
     const { pathname } = new URL(request.url);
 
     try {
+      if (request.method === "GET" && pathname === "/api/health") return json(200, credentialReport(env));
+      if (request.method === "GET" && pathname === "/health") return healthPage(env);
+
       if (request.method === "POST" && pathname === "/api/orders") return await createOrder(request, env);
 
       const statusMatch = pathname.match(/^\/api\/orders\/([^/]+)$/);
