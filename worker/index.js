@@ -117,11 +117,15 @@ async function createOrder(request, env) {
   }
 
   if (!response.ok) {
+    const message = String(body?.error || body?.message || "");
     const busy = body?.code === "OBSERVERS_UNHEALTHY" || response.status === 503;
+    const badMerchant = /merchant not found|merchant .*not configured/i.test(message);
     return json(502, {
       error: busy
         ? "Payments are paused on the gateway right now: its UPI message observer is offline. Try again later."
-        : body?.error || body?.message || "The payment gateway refused the order.",
+        : badMerchant
+        ? "The server has the wrong payment credentials. Set MERCHANT_ID and MERCHANT_KEY to your real Aradhya Pay values in the hosting settings, then redeploy."
+        : message || "The payment gateway refused the order.",
     });
   }
 
