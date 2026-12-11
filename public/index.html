@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aradhya Store - Gradient Wallpaper Pack for Rs.10</title>
+  <meta name="description" content="One digital wallpaper pack for Rs.10. Pay by UPI. Download right after payment." />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">
+      <span class="brand-dot"></span> Aradhya Store
+    </a>
+    <span class="bar-note">Secure UPI payments by Aradhya Pay</span>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="media">
+        <img src="/img/wallpaper.jpg" alt="Gradient wallpaper pack preview" width="900" height="1200" />
+      </div>
+
+      <div class="details">
+        <p class="eyebrow">Digital download</p>
+        <h1>Aradhya Gradient<br />Wallpaper Pack</h1>
+        <p class="lede">
+          One high quality wallpaper for your phone. Deep indigo and teal colours, soft grain
+          texture. The file arrives right after the payment.
+        </p>
+
+        <div class="price-row">
+          <span class="price">Rs.10</span>
+          <span class="price-note">one time, tax included</span>
+        </div>
+
+        <ul class="facts">
+          <li>Pay with any UPI app: GPay, PhonePe, Paytm</li>
+          <li>Download opens in this page after payment</li>
+          <li>No account needed</li>
+        </ul>
+
+        <form id="buy-form" novalidate>
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" autocomplete="name" placeholder="Rahul Kumar" required />
+
+          <label for="mobile">Mobile number</label>
+          <input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="9876543210" maxlength="10" required />
+
+          <button class="btn" type="submit" id="pay-btn">
+            <span class="btn-label">Pay Rs.10 by UPI</span>
+          </button>
+          <p class="fine">You will get a UPI code in a new tab. Scan it or open your UPI app.</p>
+        </form>
+
+        <div id="status" class="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div><span>1</span> Fill your name and mobile number.</div>
+      <div><span>2</span> Pay Rs.10 in the UPI checkout tab.</div>
+      <div><span>3</span> This page finds the payment and shows the download.</div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Aradhya Store. Payments handled by Aradhya Pay.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
