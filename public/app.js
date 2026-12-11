@@ -1,10 +1,14 @@
-// Buy flow: create the order on our server, open the UPI checkout tab, then poll the status.
+// Flow: add to cart -> pay Rs.10 with UPI -> poll the order until it is paid.
+const addBtn = document.getElementById("add-btn");
+const removeBtn = document.getElementById("remove-btn");
+const cartBox = document.getElementById("cart");
 const form = document.getElementById("buy-form");
 const payBtn = document.getElementById("pay-btn");
 const btnLabel = payBtn.querySelector(".btn-label");
 const statusBox = document.getElementById("status");
 
-const STORAGE_KEY = "aradhya_last_order";
+const ORDER_KEY = "aradhya_last_order";
+const CART_KEY = "aradhya_cart";
 let pollTimer = null;
 
 function showStatus(kind, html) {
@@ -23,6 +27,24 @@ function stopPolling() {
     clearInterval(pollTimer);
     pollTimer = null;
   }
+}
+
+function openCart(scroll) {
+  cartBox.hidden = false;
+  addBtn.textContent = "In cart - 1 item";
+  addBtn.disabled = true;
+  localStorage.setItem(CART_KEY, "1");
+  if (scroll) cartBox.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function clearCart() {
+  cartBox.hidden = true;
+  addBtn.textContent = "Add to cart";
+  addBtn.disabled = false;
+  localStorage.removeItem(CART_KEY);
+  statusBox.hidden = true;
+  stopPolling();
+  setBusy(false, "Pay Rs.10 with UPI");
 }
 
 function startPolling(orderId) {
@@ -44,7 +66,8 @@ function startPolling(orderId) {
 
       if (data.status === "paid") {
         stopPolling();
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(ORDER_KEY);
+        localStorage.removeItem(CART_KEY);
         setBusy(false, "Paid - order complete");
         showStatus(
           "ok",
@@ -53,7 +76,7 @@ function startPolling(orderId) {
         );
       } else if (data.status === "failed") {
         stopPolling();
-        setBusy(false, "Try again");
+        setBusy(false, "Pay Rs.10 with UPI");
         showStatus("bad", "The payment failed or the checkout expired. You can try again.");
       }
     } catch (error) {
@@ -76,6 +99,9 @@ async function createOrder(name, mobile) {
   return data;
 }
 
+addBtn.addEventListener("click", () => openCart(true));
+removeBtn.addEventListener("click", clearCart);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -90,7 +116,7 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const order = await createOrder(name, mobile);
-    localStorage.setItem(STORAGE_KEY, order.orderId);
+    localStorage.setItem(ORDER_KEY, order.orderId);
 
     window.open(order.checkoutUrl, "aradhya_checkout", "noopener");
 
@@ -103,14 +129,17 @@ form.addEventListener("submit", async (event) => {
     setBusy(true, "Waiting for payment...");
     startPolling(order.orderId);
   } catch (error) {
-    setBusy(false, "Pay Rs.10 by UPI");
+    setBusy(false, "Pay Rs.10 with UPI");
     showStatus("bad", error.message);
   }
 });
 
-// If the customer paid earlier and comes back, pick the order up again.
-const lastOrder = localStorage.getItem(STORAGE_KEY);
+// Restore the cart and any open order after a reload.
+if (localStorage.getItem(CART_KEY)) openCart(false);
+
+const lastOrder = localStorage.getItem(ORDER_KEY);
 if (lastOrder) {
+  openCart(false);
   showStatus("info", "Checking your last order <strong>" + lastOrder + "</strong>...");
   setBusy(true, "Waiting for payment...");
   startPolling(lastOrder);

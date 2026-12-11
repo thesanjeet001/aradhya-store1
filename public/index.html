@@ -40,26 +40,50 @@
           <li>No account needed</li>
         </ul>
 
-        <form id="buy-form" novalidate>
-          <label for="name">Your name</label>
-          <input id="name" name="name" type="text" autocomplete="name" placeholder="Rahul Kumar" required />
+        <button class="btn" type="button" id="add-btn">Add to cart</button>
 
-          <label for="mobile">Mobile number</label>
-          <input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="9876543210" maxlength="10" required />
+        <section id="cart" class="cart" hidden aria-live="polite">
+          <div class="cart-head">
+            <h2>Your cart</h2>
+            <button class="link" type="button" id="remove-btn">Remove</button>
+          </div>
 
-          <button class="btn" type="submit" id="pay-btn">
-            <span class="btn-label">Pay Rs.10 by UPI</span>
-          </button>
-          <p class="fine">You will get a UPI code in a new tab. Scan it or open your UPI app.</p>
-        </form>
+          <div class="cart-row">
+            <img src="/img/wallpaper.jpg" alt="" width="48" height="64" />
+            <div class="cart-item">
+              <strong>Aradhya Gradient Wallpaper Pack</strong>
+              <span>Digital download, 1 item</span>
+            </div>
+            <span class="cart-price">Rs.10</span>
+          </div>
 
-        <div id="status" class="status" hidden></div>
+          <div class="cart-total">
+            <span>Total to pay</span>
+            <strong>Rs.10</strong>
+          </div>
+
+          <form id="buy-form" novalidate>
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="Rahul Kumar" required />
+
+            <label for="mobile">Mobile number</label>
+            <input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="9876543210" maxlength="10" required />
+
+            <button class="btn pay" type="submit" id="pay-btn">
+              <span class="upi-tag">UPI</span>
+              <span class="btn-label">Pay Rs.10 with UPI</span>
+            </button>
+            <p class="fine">You will get a UPI code in a new tab. Scan it or open your UPI app.</p>
+          </form>
+
+          <div id="status" class="status" hidden></div>
+        </section>
       </div>
     </section>
 
     <section class="steps">
-      <div><span>1</span> Fill your name and mobile number.</div>
-      <div><span>2</span> Pay Rs.10 in the UPI checkout tab.</div>
+      <div><span>1</span> Add the pack to your cart.</div>
+      <div><span>2</span> Pay Rs.10 with UPI in the checkout tab.</div>
       <div><span>3</span> This page finds the payment and shows the download.</div>
     </section>
   </main>
