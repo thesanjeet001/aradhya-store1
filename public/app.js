@@ -1,4 +1,4 @@
-// Flow: add to cart -> pay Rs.10 with UPI -> poll the order until it is paid.
+// Flow: add to cart -> pay Rs.10 with UPI -> poll the gateway until the order is paid.
 const addBtn = document.getElementById("add-btn");
 const removeBtn = document.getElementById("remove-btn");
 const cartBox = document.getElementById("cart");
@@ -47,7 +47,7 @@ function clearCart() {
   setBusy(false, "Pay Rs.10 with UPI");
 }
 
-function startPolling(orderId) {
+function startPolling(order) {
   stopPolling();
   let ticks = 0;
 
@@ -55,12 +55,12 @@ function startPolling(orderId) {
     ticks += 1;
     if (ticks > 150) {
       stopPolling();
-      showStatus("bad", "We did not see the payment. If money went out, keep this order number and contact us: <strong>" + orderId + "</strong>");
+      showStatus("bad", "We did not see the payment. If money went out, keep this order number and contact us: <strong>" + order.orderId + "</strong>");
       return;
     }
 
     try {
-      const res = await fetch("/api/orders/" + encodeURIComponent(orderId));
+      const res = await fetch("/api/orders/" + encodeURIComponent(order.paymentId));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Status check failed");
 
@@ -71,8 +71,8 @@ function startPolling(orderId) {
         setBusy(false, "Paid - order complete");
         showStatus(
           "ok",
-          "Payment received. Order <strong>" + data.orderId + "</strong> is paid.<br />" +
-            '<a class="dl" href="/download/' + encodeURIComponent(data.orderId) + '">Download your wallpaper</a>'
+          "Payment received. Order <strong>" + order.orderId + "</strong> is paid.<br />" +
+            '<a class="dl" href="/download/' + encodeURIComponent(order.paymentId) + '">Download your wallpaper</a>'
         );
       } else if (data.status === "failed") {
         stopPolling();
@@ -116,7 +116,8 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const order = await createOrder(name, mobile);
-    localStorage.setItem(ORDER_KEY, order.orderId);
+    const saved = { orderId: order.orderId, paymentId: order.paymentId };
+    localStorage.setItem(ORDER_KEY, JSON.stringify(saved));
 
     window.open(order.checkoutUrl, "aradhya_checkout", "noopener");
 
@@ -127,7 +128,7 @@ form.addEventListener("submit", async (event) => {
         "This page checks the payment every few seconds."
     );
     setBusy(true, "Waiting for payment...");
-    startPolling(order.orderId);
+    startPolling(saved);
   } catch (error) {
     setBusy(false, "Pay Rs.10 with UPI");
     showStatus("bad", error.message);
@@ -137,10 +138,14 @@ form.addEventListener("submit", async (event) => {
 // Restore the cart and any open order after a reload.
 if (localStorage.getItem(CART_KEY)) openCart(false);
 
-const lastOrder = localStorage.getItem(ORDER_KEY);
-if (lastOrder) {
-  openCart(false);
-  showStatus("info", "Checking your last order <strong>" + lastOrder + "</strong>...");
-  setBusy(true, "Waiting for payment...");
-  startPolling(lastOrder);
+try {
+  const lastOrder = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+  if (lastOrder && lastOrder.paymentId) {
+    openCart(false);
+    showStatus("info", "Checking your last order <strong>" + lastOrder.orderId + "</strong>...");
+    setBusy(true, "Waiting for payment...");
+    startPolling(lastOrder);
+  }
+} catch {
+  localStorage.removeItem(ORDER_KEY);
 }
