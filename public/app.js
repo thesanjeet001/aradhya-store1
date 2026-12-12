@@ -6,6 +6,12 @@ const form = document.getElementById("buy-form");
 const payBtn = document.getElementById("pay-btn");
 const btnLabel = payBtn.querySelector(".btn-label");
 const statusBox = document.getElementById("status");
+const thanksBox = document.getElementById("thanks");
+const thanksOrder = document.getElementById("thanks-order");
+const thanksDl = document.getElementById("thanks-dl");
+const thanksBack = document.getElementById("thanks-back");
+const shopCard = document.querySelector(".card");
+const stepsBox = document.getElementById("steps");
 
 const ORDER_KEY = "aradhya_last_order";
 const CART_KEY = "aradhya_cart";
@@ -27,6 +33,24 @@ function stopPolling() {
     clearInterval(pollTimer);
     pollTimer = null;
   }
+}
+
+// Paid: swap the shop for a thank you screen with the download.
+function showThanks(order) {
+  thanksBox.hidden = false;
+  shopCard.hidden = true;
+  if (stepsBox) stepsBox.hidden = true;
+  cartBox.hidden = true;
+  statusBox.hidden = true;
+  thanksOrder.textContent = order.orderId;
+  thanksDl.href = "/download/" + encodeURIComponent(order.paymentId);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function hideThanks() {
+  thanksBox.hidden = true;
+  shopCard.hidden = false;
+  if (stepsBox) stepsBox.hidden = false;
 }
 
 function openCart(scroll) {
@@ -69,11 +93,7 @@ function startPolling(order) {
         localStorage.removeItem(ORDER_KEY);
         localStorage.removeItem(CART_KEY);
         setBusy(false, "Paid - order complete");
-        showStatus(
-          "ok",
-          "Payment received. Order <strong>" + order.orderId + "</strong> is paid.<br />" +
-            '<a class="dl" href="/download/' + encodeURIComponent(order.paymentId) + '">Download your wallpaper</a>'
-        );
+        showThanks(order);
       } else if (data.status === "failed") {
         stopPolling();
         setBusy(false, "Pay Rs.10 with UPI");
@@ -101,6 +121,12 @@ async function createOrder(name, mobile) {
 
 addBtn.addEventListener("click", () => openCart(true));
 removeBtn.addEventListener("click", clearCart);
+thanksBack.addEventListener("click", (event) => {
+  event.preventDefault();
+  hideThanks();
+  clearCart();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

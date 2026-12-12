@@ -329,6 +329,63 @@ input:focus {
   font-weight: 700;
 }
 
+.thanks {
+  margin-top: 22px;
+  padding: 40px 32px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #bfe8d2;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px -32px rgba(16, 18, 40, 0.35);
+}
+
+.thanks[hidden] { display: none; }
+
+.thanks .tick {
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ok), #17b46b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 10px rgba(15, 138, 78, 0.12);
+  animation: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.ok-text { color: var(--ok); }
+
+.thanks h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.02em;
+}
+
+.thanks-text {
+  margin: 0 auto 6px;
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.thanks-dl {
+  display: inline-block;
+  width: auto;
+  min-width: 260px;
+  margin: 22px auto 0;
+  text-decoration: none;
+  text-align: center;
+}
+
+.thanks .back { display: inline-block; margin-top: 18px; }
+
 .foot {
   text-align: center;
   padding: 22px;
